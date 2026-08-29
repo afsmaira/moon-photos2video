@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moon-eclipse-aligner"
+version = "0.1.0"
+description = "Alinhador automático de fotos de eclipse lunar usando Transformada de Hough."
+authors = [
+    { name = "André de Freitas Smaira" }
+]
+requires-python = ">=3.8"
+dependencies = [
+    "opencv-python",
+    "numpy",
+    "ffmpeg-python"
+]
