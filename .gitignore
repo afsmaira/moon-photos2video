@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project Specific Settings ---
+# Ignore the input image dataset
+input/
+
+# Ignore generated videos and temporary folders
+video.mp4
+*.mp4
+tmp/
+temp_*/
