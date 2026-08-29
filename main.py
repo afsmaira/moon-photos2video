@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import glob
 import os
+import ffmpeg
 
 
 def process_and_crop_moon(input_dir: str, output_dir: str, debug_mode: bool = False) -> None:
