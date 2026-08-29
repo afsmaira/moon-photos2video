@@ -4,6 +4,8 @@ import glob
 import os
 import ffmpeg
 
+import shutil
+import argparse
 
 def process_and_crop_moon(input_dir: str, output_dir: str, debug_mode: bool = False) -> None:
     """
@@ -264,3 +266,21 @@ def create_video_from_frames(input_dir: str, output_path: str, fps: float = 10.0
             print(f"[INFO] Standard video saved to: {output_path}")
     else:
         print(f"\n[SUCCESS] Video saved to: {output_path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Lunar Eclipse Photo Aligner")
+    parser.add_argument("-i", "--input", type=str, default="input", help="Directory containing raw photos (default: input)")
+    parser.add_argument("-t", "--temp", type=str, default="tmp", help="Directory to save aligned frames (default: tmp)")
+    parser.add_argument("-o", "--output", type=str, default="video.mp4", help="Filename for video (default: video.mp4)")
+    parser.add_argument("-f", "--fps", type=float, default=10.0, help="Frames per second (default: 10.0)")
+    parser.add_argument("--debug", action="store_true", help="Enable visual debug mode to inspect threshold and fitting")
+    parser.add_argument("--whatsapp", action="store_true", help="Generate a WhatsApp-compatible video (requires FFmpeg)")
+    
+    args = parser.parse_args()
+    
+    process_and_crop_moon(args.input, args.temp, debug_mode=args.debug)
+    create_video_from_frames(args.temp, args.output, fps=args.fps, whatsapp_mode=args.whatsapp)
+    
+    if not args.debug:
+        shutil.rmtree(args.temp, ignore_errors=True)
