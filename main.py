@@ -3,6 +3,7 @@ import numpy as np
 import glob
 import os
 
+
 def process_and_crop_moon(input_dir: str, output_dir: str, debug_mode: bool = False) -> None:
     """
     Aligns lunar eclipse photos using Convex Hull + Least Squares Circle Fit.
@@ -197,3 +198,68 @@ def process_and_crop_moon(input_dir: str, output_dir: str, debug_mode: bool = Fa
     if debug_mode:
         cv2.destroyAllWindows()
     print("Processing complete.")
+
+
+def create_video_from_frames(input_dir: str, output_path: str, fps: float = 10.0, whatsapp_mode: bool = False) -> None:
+    """
+    Compiles a sequence of aligned images into an MP4 video.
+    Optionally converts the output to a WhatsApp-compatible format using ffmpeg-python.
+    """
+    image_paths = sorted(
+        glob.glob(os.path.join(input_dir, "*.png")) +
+        glob.glob(os.path.join(input_dir, "*.jpg"))
+    )
+    
+    if not image_paths:
+        print(f"[ERROR] No frames found in '{input_dir}' to create the video.")
+        return
+
+    first_frame = cv2.imread(image_paths[0])
+    if first_frame is None:
+        print("[ERROR] Failed to read the first frame.")
+        return
+        
+    height, width = first_frame.shape[:2]
+    
+    cv2_output_path = f"temp_{output_path}" if whatsapp_mode else output_path
+
+    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    video = cv2.VideoWriter(cv2_output_path, fourcc, fps, (width, height))
+    
+    print(f"\nCreating video at {fps} FPS...")
+    
+    for file_path in image_paths:
+        img = cv2.imread(file_path)
+        if img is None:
+            continue
+            
+        if img.shape[:2] != (height, width):
+            img = cv2.resize(img, (width, height), interpolation=cv2.INTER_AREA)
+            
+        video.write(img)
+        
+    video.release()
+    
+    if whatsapp_mode:
+        print("\n[INFO] Converting to WhatsApp-compatible format (H.264, yuv420p) via ffmpeg-python...")
+        try:
+            (
+                ffmpeg
+                .input(cv2_output_path)
+                .output(output_path, vcodec='libx264', pix_fmt='yuv420p')
+                .overwrite_output()
+                .run(quiet=True)
+            )
+            
+            os.remove(cv2_output_path)
+            print(f"[SUCCESS] WhatsApp-ready video saved to: {output_path}")
+            
+        except ffmpeg.Error as e:
+            print("[ERROR] FFmpeg conversion failed. Is the FFmpeg binary installed on your system?")
+            if e.stderr:
+                print(e.stderr.decode('utf-8'))
+            
+            os.rename(cv2_output_path, output_path)
+            print(f"[INFO] Standard video saved to: {output_path}")
+    else:
+        print(f"\n[SUCCESS] Video saved to: {output_path}")
